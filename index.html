@@ -106,6 +106,14 @@ const icons = {home:'house',mem:'orn',mis:'star',let:'bow',xmas:'gifts'};
 const MISSION_FALLBACK = '今日の好きなところを3つ伝える';
 const today = () => new Date();
 const currentDay = () => { const d=today(); return d.getMonth()===11 ? Math.min(d.getDate(),25) : d.getMonth()<11 ? 1 : 25; };
+const usageStartDay = () => {
+  const created=couple?.created_at;
+  if(!created) return 1;
+  const d=new Date(created);
+  return d.getFullYear()===christmasYear() && d.getMonth()===11
+    ? Math.min(25,Math.max(1,d.getDate()))
+    : 1;
+};
 const christmasYear = () => couple?.christmas_year || (today().getMonth()===11 ? today().getFullYear() : today().getFullYear());
 const isChristmas = () => today().getFullYear() > christmasYear() || (today().getFullYear() === christmasYear() && today().getMonth() === 11 && today().getDate() >= 25);
 const displayName = () => member?.display_name || user?.email || 'あなた';
@@ -162,7 +170,8 @@ function memoriesView(){
 }
 function missionsView(){
   const day=currentDay();
-  const shown=missions.filter(m=>m.day<=day).slice().sort((a,b)=>b.day-a.day);
+  const startDay=usageStartDay();
+  const shown=missions.filter(m=>m.day>=startDay && m.day<=day).slice().sort((a,b)=>b.day-a.day);
   const todayMission=missions.find(m=>m.day===day&&!m.is_custom)||shown[0];
   const done=todayMission?completions.filter(c=>c.mission_id===todayMission.id):[];
   return `${head('Missions','','star')}<div class="paper mission-card"><div class="tape"></div><i class="sp s-holly" style="position:absolute;right:-4px;bottom:-6px;width:58px;height:44px"></i><div style="font-size:.9rem;opacity:.7">DAY ${day}</div>${esc(todayMission?.title||MISSION_FALLBACK)}</div>
